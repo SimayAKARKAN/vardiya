@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1F2D5C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vardiya">
+<title>Vardiya Takip</title>
+<link rel="manifest" id="mf">
+<link rel="apple-touch-icon" id="ati">
+<link rel="icon" id="fav">
+<style>
+:root{
+  --bg:#F3F4F7;--card:#fff;--ink:#16191F;--mute:#69707D;--line:#E2E5EA;--acc:#1F2D5C;
+  --G:#FFD43B;--Gt:#3A2F00;--A:#F98A1E;--At:#2B1300;--N:#1F2D5C;--Nt:#fff;
+  --T:#C9CDD3;--Tt:#2A2E35;--I:#D92D2D;--It:#fff;--G12:#E9B400;--G12t:#2E2400;--N12:#4A3AA8;--N12t:#fff;
+  --r:16px;--safeT:env(safe-area-inset-top);--safeB:env(safe-area-inset-bottom);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0F1115;--card:#1A1D24;--ink:#ECEEF2;--mute:#9AA1AE;--line:#2A2E37;--acc:#8EA6FF;--N:#2C3F80;--T:#4A4F59;--Tt:#E5E7EB}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:calc(10px + var(--safeT)) 16px 10px;display:flex;align-items:center;justify-content:space-between}
+@media (prefers-color-scheme:dark){header{background:#1A2244}}
+header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
+.st{font-size:11px;opacity:.9;display:flex;align-items:center;gap:5px;margin-top:1px}
+.st i{width:7px;height:7px;border-radius:50%;display:inline-block}
+input[type=url],input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:15px}
+.who{background:rgba(255,255,255,.16);border:0;border-radius:999px;padding:7px 14px;color:#fff;font-weight:600}
+main{padding:14px 14px calc(90px + var(--safeB));max-width:640px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);margin:0 0 10px;font-weight:700}
+.muted{color:var(--mute)}.small{font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + var(--safeB))}
+nav button{flex:1;border:0;background:none;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);font-weight:600}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--acc)}
+.view{display:none}.view.on{display:block}
+/* shift badge */
+.b{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-weight:800;min-width:30px;padding:3px 6px;font-size:13px}
+.c-G{background:var(--G);color:var(--Gt)}.c-A{background:var(--A);color:var(--At)}.c-N{background:var(--N);color:var(--Nt)}
+.c-T{background:var(--T);color:var(--Tt)}.c-I{background:var(--I);color:var(--It)}
+.c-G12{background:var(--G12);color:var(--G12t);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.c-N12{background:var(--N12);color:var(--N12t);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.c-X{background:transparent;color:var(--mute);border:1px dashed var(--line)}
+/* today */
+.big{display:flex;gap:14px;align-items:center}
+.big .b{font-size:34px;min-width:84px;height:84px;border-radius:20px}
+.big .t1{font-size:22px;font-weight:800}
+.big .t2{font-size:17px;color:var(--mute);font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row2 .big .b{font-size:24px;min-width:56px;height:56px;border-radius:14px}
+.row2 .big .t1{font-size:16px}.row2 .big .t2{font-size:14px}
+.now{display:flex;flex-direction:column;gap:8px}
+.now .it{display:flex;align-items:center;gap:10px;font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--bg);font-size:12px;color:var(--mute);font-weight:600}
+/* week table */
+.wk-nav,.mo-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.wk-nav b,.mo-nav b{font-size:16px;text-align:center;flex:1}
+.nb{border:0;background:var(--bg);border-radius:12px;width:42px;height:42px;font-size:20px;font-weight:700}
+.tb{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+table.wk{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+table.wk th.nmh{width:60px}
+table.wk th{font-size:11px;color:var(--mute);font-weight:600;padding:2px 0}
+table.wk th.today{color:var(--acc)}
+table.wk th.today span{background:var(--acc);color:#fff;border-radius:6px;padding:0 4px}
+@media (prefers-color-scheme:dark){table.wk th.today span{color:#111}}
+table.wk td{text-align:center;padding:0}
+table.wk td.nm{text-align:left;font-size:12px;font-weight:700;width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.wk td.me{color:var(--acc)}
+table.wk td .b{width:100%;min-width:0;height:38px;padding:0;font-size:12px;border-radius:8px}
+table.wk td.td .b{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend .b{min-width:26px;font-size:11px;padding:2px 4px}
+.tr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line);gap:8px}
+.tr:first-of-type{border-top:0}
+/* month */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{font-size:11px;text-align:center;color:var(--mute);font-weight:700;padding-bottom:2px}
+.cal .d{aspect-ratio:1/1.12;border-radius:10px;border:0;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:11px;font-weight:700}
+.cal .d .n{font-size:12px;opacity:.85;align-self:flex-start;padding-left:3px}
+.cal .d .c{font-size:13px;font-weight:800;padding-bottom:3px}
+.cal .d.today{outline:2.5px solid var(--ink);outline-offset:1px}
+.cal .d.sel{transform:scale(.93)}
+.cal .e{visibility:hidden}
+/* forms */
+label.f{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:10px 0 4px}
+input[type=date],select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+textarea{min-height:90px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-weight:700;background:var(--acc);color:#fff;margin-top:12px;font-size:16px}
+@media (prefers-color-scheme:dark){.btn{color:#0F1115}}
+.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns .btn{margin-top:8px}
+.prev{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);font-size:14px}
+.prev .it{display:flex;align-items:center;gap:8px;margin:4px 0}
+.warn{color:var(--I);font-weight:600}
+.lv{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.lv:first-child{border-top:0}
+.lv .x{margin-left:auto;border:0;background:var(--bg);border-radius:10px;width:36px;height:36px;font-size:18px;color:var(--I)}
+.lv .dt{font-weight:700}
+.lv .sub{font-size:12px;color:var(--mute)}
+details summary{font-weight:700;cursor:pointer;padding:6px 0}
+/* summary */
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+table.sm{width:100%;border-collapse:collapse}
+table.sm th,table.sm td{padding:9px 4px;text-align:center;border-top:1px solid var(--line);font-size:14px}
+table.sm th{font-size:13px;border-top:0}
+table.sm td:first-child,table.sm th:first-child{text-align:left;color:var(--mute);font-weight:600}
+table.sm tr.hl td{font-weight:800;font-size:16px}
+table.sm th.me{color:var(--acc)}
+/* overlay */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,14,25,.55);display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + var(--safeB))}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.pp{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:14px;margin-top:10px;font-size:18px;font-weight:700;text-align:left}
+.pp .av{width:40px;height:40px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.pp.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.toast{position:fixed;left:50%;bottom:calc(90px + var(--safeB));transform:translateX(-50%) translateY(20px);opacity:0;background:#16191F;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;transition:.25s;z-index:30;max-width:90%;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Vardiya Takip</h1><div class="st" id="syncSt"></div></div>
+  <button class="who" id="whoBtn">Kişi seç ▾</button>
+</header>
+
+<main>
+  <!-- BUGÜN -->
+  <section class="view on" id="v-today">
+    <div class="card"><h2 id="tdTitle">Bugün</h2><div class="big" id="tdBig"></div></div>
+    <div class="row2">
+      <div class="card"><h2 id="tmTitle">Yarın</h2><div class="big" id="tmBig"></div></div>
+      <div class="card"><h2>Sıradaki vardiyam</h2><div id="nextBox"></div></div>
+    </div>
+    <div class="card"><h2>Şu an vardiyada</h2><div class="now" id="nowBox"></div></div>
+    <div class="card"><h2>Hafta sonu geçişi</h2><div id="trBox"></div></div>
+  </section>
+
+  <!-- HAFTA -->
+  <section class="view" id="v-week">
+    <div class="card">
+      <div class="wk-nav">
+        <button class="nb" id="wPrev" aria-label="Önceki hafta">‹</button>
+        <b id="wTitle"></b>
+        <button class="nb" id="wNext" aria-label="Sonraki hafta">›</button>
+      </div>
+      <table class="wk" id="wTable"></table>
+      <div style="text-align:center;margin-top:10px"><button class="tb" id="wToday">Bu haftaya dön</button></div>
+    </div>
+    <div class="card"><h2>Bu hafta sonu geçiş dinlenmesi</h2><div id="wTr"></div></div>
+    <div class="card"><h2>Renkler</h2><div class="legend" id="legend"></div></div>
+  </section>
+
+  <!-- AY -->
+  <section class="view" id="v-month">
+    <div class="card">
+      <div class="mo-nav">
+        <button class="nb" id="mPrev" aria-label="Önceki ay">‹</button>
+        <b id="mTitle"></b>
+        <button class="nb" id="mNext" aria-label="Sonraki ay">›</button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <div class="small muted" id="mCount" style="margin-top:10px"></div>
+    </div>
+    <div class="card"><h2 id="dTitle">Gün detayı</h2><div id="dBox" class="muted small">Ayrıntı için bir güne dokun.</div></div>
+  </section>
+
+  <!-- İZİN -->
+  <section class="view" id="v-leave">
+    <div class="card">
+      <h2>İzin gir</h2>
+      <label class="f" for="lDate">Tarih</label>
+      <input type="date" id="lDate" min="2027-01-11" max="2028-01-02">
+      <label class="f" for="lPerson">İzinli kişi</label>
+      <select id="lPerson"></select>
+      <div class="prev" id="lPrev"></div>
+      <div class="btns">
+        <button class="btn sec" id="lSwap">G12 ⇄ N12</button>
+        <button class="btn" id="lSave">Kaydet</button>
+      </div>
+    </div>
+    <div class="card"><h2>Girilen izinler</h2><div id="lList"></div></div>
+    <div class="card">
+      <h2>Ortak tablo bağlantısı</h2>
+      <p class="small" style="margin:0" id="connSt"></p>
+      <div class="btns">
+        <button class="btn" id="syncBtn">Şimdi yenile</button>
+        <button class="btn sec" id="cfgLink">Ekibe link gönder</button>
+      </div>
+      <details style="margin-top:12px" id="cfgBox">
+        <summary>Bağlantı ayarları</summary>
+        <label class="f" for="cfgUrl">Apps Script web uygulaması adresi</label>
+        <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+        <label class="f" for="cfgKey">Ekip şifresi</label>
+        <input type="text" id="cfgKey" placeholder="TEAM_KEY" autocomplete="off" autocapitalize="off">
+        <button class="btn" id="cfgSave">Kaydet ve bağlan</button>
+        <p class="small muted" style="margin:8px 0 0">Adres boş bırakılırsa dosyadaki API_URL kullanılır.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ÖZET -->
+  <section class="view" id="v-sum">
+    <div class="seg" id="sSeg">
+      <button data-m="all" class="on">Tüm plan</button>
+      <button data-m="todate">Bugüne kadar</button>
+    </div>
+    <div class="card"><h2 id="sTitle">Kişi başına özet</h2><table class="sm" id="sTable"></table>
+      <p class="small muted" style="margin:10px 0 0">Ek çalışma: her telafi (G12/N12) günü telafi yapan kişiye +4 saat. G12, G sayısına; N12, N sayısına dahil değildir, ayrı gösterilir.</p>
+    </div>
+    <div class="card small muted">Plan: 11 Ocak 2027 Pzt (2. hafta) – 2 Ocak 2028 Paz (52. hafta). Geriye dönüşlü haftalık rotasyon, Pazar herkes tatil.</div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-v="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Bugün</button>
+  <button data-v="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v14M13 5v14"/></svg>Hafta</button>
+  <button data-v="month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Ay</button>
+  <button data-v="leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/></svg>İzin</button>
+  <button data-v="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Özet</button>
+</nav>
+
+<div class="ov" id="ov">
+  <div class="sheet">
+    <h3>Sen kimsin?</h3>
+    <div class="small muted">Seçimin bu telefonda hatırlanır.</div>
+    <div id="ppList"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ===== Sabitler ve kurallar ===== */
+const PEOPLE = ["Furkan","Simay","Yağmur"];
+const DAY = 864e5, H = 36e5;
+const START = Date.UTC(2027,0,11);   // 11.01.2027 Pzt, 2. hafta
+const END   = Date.UTC(2028,0,2);    // 02.01.2028 Paz, 52. hafta (dahil)
+const FIRST_WEEK_NO = 2;
+// 3 haftalık geriye dönüşlü döngü
+const CYCLE = [
+  {Furkan:"G", Simay:"A", "Yağmur":"N"},
+  {Furkan:"N", Simay:"G", "Yağmur":"A"},
+  {Furkan:"A", Simay:"N", "Yağmur":"G"}
+];
+// s/e: vardiya günü 00:00'dan itibaren saat (31 = ertesi gün 07:00)
+const SH = {
+  G:{ad:"Gündüz",s:7,e:15,h:8}, A:{ad:"Akşam",s:15,e:23,h:8}, N:{ad:"Gece",s:23,e:31,h:8},
+  T:{ad:"Tatil"}, "İ":{ad:"İzinli"},
+  G12:{ad:"İzin telafisi (gündüz)",s:7,e:19,h:12}, N12:{ad:"İzin telafisi (gece)",s:19,e:31,h:12}
+};
+const ORDER = {G:0,A:1,N:2};
+const REST = {
+  "G>N":{h:56,t:"Cmt 15:00 → Pzt 23:00"},
+  "A>G":{h:32,t:"Cmt 23:00 → Pzt 07:00"},
+  "N>A":{h:32,t:"Paz 07:00 → Pzt 15:00"}
+};
+const EXTRA_PER_DAY = 4;
+const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const GUN = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+const GUNK = ["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
+
+/* ===== Ortak sunucu (Google Apps Script) =====
+   Kurulumdan sonra aşağıdaki iki satırı doldurun; böylece herkes ek ayar yapmadan bağlanır. */
+const API_URL  = "https://script.google.com/macros/s/AKfycby5x_lLbVl1o-9NXLEStRSmrwQlv0iGUtdypIc68GhFPm6I4j3R2QHDg3be0o5_RN8HTA/exec";   // örn. "https://script.google.com/macros/s/AKfy.../exec"
+const TEAM_KEY = "123";   // Apps Script'teki TEAM_KEY ile aynı
+
+/* ===== Depolama ===== */
+const LS = {
+  get(k,d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let person = LS.get("vt_person", null);
+// Sunucudaki son bilinen durum (çevrimdışı için önbellek) + henüz gönderilemeyen değişiklikler
+let srvLeaves = LS.get("vt_srv", null);   // { "YYYY-MM-DD": {p, swap, by, at} }
+if (!srvLeaves || typeof srvLeaves !== "object") {
+  // Başlangıç: 11.01.2027 Simay izinli → Furkan G12, Yağmur N12 (sayaçlar: S 1 izin, F 4 s, Y 4 s)
+  srvLeaves = {"2027-01-11": {p:"Simay", swap:false, by:"başlangıç"}};
+}
+let pending = LS.get("vt_pending", []);    // [{id, op:"set"|"del", date, person, swap, by}]
+let leaves = {};
+function applyPending(){
+  leaves = JSON.parse(JSON.stringify(srvLeaves));
+  pending.forEach(o => { if (o.op === "set") leaves[o.date] = {p:o.person, swap:!!o.swap, by:o.by, pend:true}; else delete leaves[o.date]; });
+}
+const saveState = () => { LS.set("vt_srv", srvLeaves); LS.set("vt_pending", pending); applyPending(); };
+applyPending();
+
+/* Bağlantı ayarı: dosyadaki sabitler ya da telefona girilen / linkle gelen ayar */
+function readHashCfg(){
+  const m = location.hash.match(/baglan=([^&]+)/);
+  if (!m) return;
+  try {
+    const c = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
+    if (c && c.url) LS.set("vt_cfg", {url:c.url, key:c.key || ""});
+  } catch(e){}
+  history.replaceState(null, "", location.pathname + location.search);
+}
+readHashCfg();
+function getCfg(){ const c = LS.get("vt_cfg", null); return c && c.url ? c : {url:API_URL, key:TEAM_KEY}; }
+const connected = () => !!getCfg().url;
+
+/* ===== Tarih yardımcıları (tüm tarihler UTC gece yarısı ms) ===== */
+const pad = n => String(n).padStart(2,"0");
+const keyOf = t => { const d = new Date(t); return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate()); };
+const parseKey = k => { const [y,m,d] = k.split("-").map(Number); return Date.UTC(y,m-1,d); };
+const dow = t => new Date(t).getUTCDay();
+const nowLocal = () => { const n = new Date(); return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours(),n.getMinutes(),n.getSeconds()); };
+const todayT = () => { const n = new Date(); return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()); };
+const mondayOf = t => t - ((dow(t)+6)%7)*DAY;
+const inPlan = t => t >= START && t <= END;
+const fmtDate = (t, yr) => { const d = new Date(t); return d.getUTCDate()+" "+AYLAR[d.getUTCMonth()]+(yr?" "+d.getUTCFullYear():"")+" "+GUN[d.getUTCDay()]; };
+const fmtShort = t => { const d = new Date(t); return pad(d.getUTCDate())+"."+pad(d.getUTCMonth()+1)+"."+d.getUTCFullYear(); };
+const hhmm = h => pad(h%24)+":00";
+const cls = c => "c-" + (c==null ? "X" : c==="İ" ? "I" : c);
+const badge = (c, extra) => `<span class="b ${cls(c)}"${extra||""}>${c==null?"–":c}</span>`;
+const weekNo = t => FIRST_WEEK_NO + Math.floor((mondayOf(t)-START)/DAY/7);
+
+/* ===== Plan üretimi ===== */
+function baseShift(p, t){
+  if (!inPlan(t)) return null;
+  if (dow(t) === 0) return "T";
+  const w = Math.floor((t - START)/DAY/7);
+  return CYCLE[w % 3][p];
+}
+// Bir günün izin dağılımı: kalan iki kişiden erken vardiyadaki G12, geç vardiyadaki N12
+function compFor(t, lv){
+  const others = PEOPLE.filter(x => x !== lv.p).sort((a,b) => ORDER[baseShift(a,t)] - ORDER[baseShift(b,t)]);
+  if (lv.swap) others.reverse();
+  return {G12: others[0], N12: others[1]};
+}
+function dayPlan(t){
+  const r = {};
+  PEOPLE.forEach(p => r[p] = baseShift(p,t));
+  const lv = leaves[keyOf(t)];
+  if (lv && inPlan(t) && dow(t) !== 0 && PEOPLE.includes(lv.p)) {
+    const c = compFor(t, lv);
+    r[lv.p] = "İ"; r[c.G12] = "G12"; r[c.N12] = "N12";
+  }
+  return r;
+}
+const shiftOf = (p,t) => dayPlan(t)[p];
+function interval(t, code){ const s = SH[code]; if (!s || s.s==null) return null; return {a: t + s.s*H, b: t + s.e*H}; }
+function onShiftNow(){
+  const now = nowLocal(), td = todayT(), out = [];
+  [td - DAY, td].forEach(t => {
+    const dp = dayPlan(t);
+    PEOPLE.forEach(p => { const iv = interval(t, dp[p]); if (iv && now >= iv.a && now < iv.b) out.push({p, code: dp[p], iv}); });
+  });
+  return out;
+}
+function nextShift(p){
+  const now = nowLocal();
+  let t = Math.max(todayT() - DAY, START - DAY);
+  for (let i = 0; i < 60; i++, t += DAY) {
+    if (t > END) break;
+    const c = shiftOf(p, t), iv = interval(t, c);
+    if (iv && iv.b > now) return {t, code: c, iv, active: iv.a <= now};
+  }
+  return null;
+}
+function counters(limitT){
+  const r = {};
+  PEOPLE.forEach(p => r[p] = {izin:0, ek:0, G:0, A:0, N:0, G12:0, N12:0, T:0, saat:0});
+  const last = Math.min(END, limitT == null ? END : limitT);
+  for (let t = START; t <= last; t += DAY) {
+    const dp = dayPlan(t);
+    PEOPLE.forEach(p => {
+      const c = dp[p], x = r[p];
+      if (c === "İ") x.izin++;
+      else if (x[c] != null) x[c]++;
+      if (c === "G12" || c === "N12") x.ek += EXTRA_PER_DAY;
+      if (SH[c] && SH[c].h) x.saat += SH[c].h;
+    });
+  }
+  return r;
+}
+function transition(p, mon){ // mon: haftanın pazartesisi
+  const a = baseShift(p, mon), b = baseShift(p, mon + 7*DAY);
+  if (!a || !b || a==="T" || b==="T") return null;
+  const r = REST[a+">"+b];
+  return r ? {a, b, h:r.h, t:r.t} : {a, b, h:null, t:""};
+}
+
+/* ===== Arayüz ===== */
+const $ = id => document.getElementById(id);
+let toastTimer;
+function toast(msg){ const el = $("toast"); el.textContent = msg; el.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("on"), 2400); }
+
+function setPerson(p){ person = p; LS.set("vt_person", p); $("whoBtn").textContent = p + " ▾"; $("ov").classList.remove("on"); renderAll(); }
+function openPicker(){
+  $("ppList").innerHTML = PEOPLE.map(p => `<button class="pp${p===person?" on":""}" data-p="${p}"><span class="av">${p[0]}</span>${p}</button>`).join("");
+  $("ov").classList.add("on");
+}
+$("ppList").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) setPerson(b.dataset.p); });
+$("whoBtn").addEventListener("click", openPicker);
+$("ov").addEventListener("click", e => { if (e.target.id === "ov" && person) $("ov").classList.remove("on"); });
+
+let curView = "today";
+$("nav").addEventListener("click", e => {
+  const b = e.target.closest("[data-v]"); if (!b) return;
+  curView = b.dataset.v;
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + curView));
+  renderAll(); window.scrollTo(0,0);
+});
+
+function shiftText(c){
+  if (c == null) return {t1:"Plan dışı", t2:"11 Oca 2027 – 2 Oca 2028"};
+  const s = SH[c];
+  if (s.s == null) return {t1:s.ad, t2: c==="T" ? "Pazar tatili" : "İzin günü"};
+  return {t1:s.ad, t2: hhmm(s.s)+" – "+hhmm(s.e)+(s.h===12?" · 12 saat":"")};
+}
+function bigHTML(c){ const x = shiftText(c); return badge(c) + `<div><div class="t1">${x.t1}</div><div class="t2">${x.t2}</div></div>`; }
+function dur(ms){ const m = Math.max(0, Math.round(ms/6e4)); const d = Math.floor(m/1440), h = Math.floor(m%1440/60), mm = m%60; return (d?d+" g ":"")+(h?h+" sa ":"")+(d?"":mm+" dk"); }
+
+function renderToday(){
+  const td = todayT();
+  $("tdTitle").textContent = "Bugün · " + fmtDate(td);
+  $("tmTitle").textContent = "Yarın · " + GUN[dow(td+DAY)];
+  $("tdBig").innerHTML = bigHTML(shiftOf(person, td));
+  $("tmBig").innerHTML = bigHTML(shiftOf(person, td + DAY));
+  const nx = nextShift(person), now = nowLocal();
+  if (!nx) $("nextBox").innerHTML = `<span class="muted">Planda kalan vardiya yok.</span>`;
+  else {
+    const d = new Date(nx.iv.a);
+    $("nextBox").innerHTML = `<div class="big">${badge(nx.code)}<div><div class="t1">${nx.active ? "Şu an çalışıyorsun" : GUNK[d.getUTCDay()]+" "+d.getUTCDate()+" "+AYLAR[d.getUTCMonth()].slice(0,3)+" "+hhmm(SH[nx.code].s)}</div><div class="t2">${nx.active ? "Bitişe "+dur(nx.iv.b-now) : dur(nx.iv.a-now)+" sonra"}</div></div></div>`;
+  }
+  const on = onShiftNow();
+  $("nowBox").innerHTML = on.length
+    ? on.map(o => `<div class="it">${badge(o.code)}<span>${o.p}${o.p===person?" (sen)":""}</span><span class="pill">${hhmm(SH[o.code].s)}–${hhmm(SH[o.code].e)}</span></div>`).join("")
+    : `<span class="muted">${inPlan(td) || inPlan(td-DAY) ? "Şu an kimse vardiyada değil (Pazar tatili)." : "Plan dönemi dışında."}</span>`;
+  const mon = mondayOf(td) < START ? START : mondayOf(td);
+  const tr = transition(person, mon);
+  $("trBox").innerHTML = tr && tr.h
+    ? `<div class="big">${badge(tr.a)}<span style="font-size:22px">→</span>${badge(tr.b)}<div><div class="t1">${tr.h} saat dinlenme</div><div class="t2">${tr.t}</div></div></div><div class="small muted" style="margin-top:8px">${mondayOf(td) < START ? "Planın ilk haftası (" : "Bu hafta ("}${weekNo(mon)}. hafta) → sonraki hafta</div>`
+    : `<span class="muted">Bu hafta sonu geçiş yok (planın son haftası ya da plan dışı).</span>`;
+}
+
+let weekMon = null;
+function defaultWeek(){ const m = mondayOf(todayT()); return Math.min(Math.max(m, START), mondayOf(END)); }
+function renderWeek(){
+  if (weekMon == null) weekMon = defaultWeek();
+  const end = weekMon + 6*DAY, s = new Date(weekMon), e = new Date(end);
+  $("wTitle").innerHTML = `${weekNo(weekMon)}. Hafta<br><span class="small muted">${s.getUTCDate()} ${s.getUTCMonth()!==e.getUTCMonth()?AYLAR[s.getUTCMonth()].slice(0,3)+" ":""}– ${e.getUTCDate()} ${AYLAR[e.getUTCMonth()]} ${e.getUTCFullYear()}</span>`;
+  $("wPrev").disabled = weekMon <= START; $("wNext").disabled = weekMon >= mondayOf(END);
+  const td = todayT();
+  let h = "<tr><th class=\"nmh\"></th>";
+  for (let i = 0; i < 7; i++){ const t = weekMon + i*DAY; h += `<th class="${t===td?"today":""}">${GUNK[dow(t)]}<br><span>${new Date(t).getUTCDate()}</span></th>`; }
+  h += "</tr>";
+  PEOPLE.forEach(p => {
+    h += `<tr><td class="nm${p===person?" me":""}">${p}</td>`;
+    for (let i = 0; i < 7; i++){ const t = weekMon + i*DAY; h += `<td class="${t===td?"td":""}">${badge(shiftOf(p,t))}</td>`; }
+    h += "</tr>";
+  });
+  $("wTable").innerHTML = h;
+  $("wTr").innerHTML = PEOPLE.map(p => {
+    const tr = transition(p, weekMon);
+    return `<div class="tr"><b${p===person?' style="color:var(--acc)"':""}>${p}</b>${tr && tr.h ? `<span>${badge(tr.a)} → ${badge(tr.b)}</span><span style="text-align:right"><b>${tr.h} saat</b><br><span class="small muted">${tr.t}</span></span>` : `<span class="muted small">Geçiş yok</span>`}</div>`;
+  }).join("") + `<div class="small muted" style="margin-top:6px">Bilgi amaçlıdır; baz rotasyona göre hesaplanır.</div>`;
+}
+$("wPrev").onclick = () => { weekMon = Math.max(START, weekMon - 7*DAY); renderWeek(); };
+$("wNext").onclick = () => { weekMon = Math.min(mondayOf(END), weekMon + 7*DAY); renderWeek(); };
+$("wToday").onclick = () => { weekMon = defaultWeek(); renderWeek(); };
+$("legend").innerHTML = ["G","A","N","T","İ","G12","N12"].map(c => `<span>${badge(c)}${SH[c].ad}${SH[c].s!=null?" "+hhmm(SH[c].s)+"–"+hhmm(SH[c].e):""}</span>`).join("");
+
+let mY = null, mM = null, selDay = null;
+function renderMonth(){
+  if (mY == null){ const t = Math.min(Math.max(todayT(), START), END), d = new Date(t); mY = d.getUTCFullYear(); mM = d.getUTCMonth(); }
+  $("mTitle").textContent = AYLAR[mM] + " " + mY;
+  $("mPrev").disabled = (mY*12+mM) <= 2027*12+0; $("mNext").disabled = (mY*12+mM) >= 2028*12+0;
+  const first = Date.UTC(mY, mM, 1), days = new Date(Date.UTC(mY, mM+1, 0)).getUTCDate(), lead = (dow(first)+6)%7, td = todayT();
+  let h = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"].map(x => `<div class="h">${x}</div>`).join("");
+  for (let i = 0; i < lead; i++) h += `<div class="e"></div>`;
+  const cnt = {};
+  for (let d = 1; d <= days; d++){
+    const t = Date.UTC(mY, mM, d), c = shiftOf(person, t);
+    if (c) cnt[c] = (cnt[c]||0) + 1;
+    h += `<button class="d ${cls(c)}${t===td?" today":""}${t===selDay?" sel":""}" data-t="${t}"><span class="n">${d}</span><span class="c">${c||"–"}</span></button>`;
+  }
+  $("cal").innerHTML = h;
+  const parts = ["G","A","N","G12","N12","İ","T"].filter(c => cnt[c]).map(c => `${c}: ${cnt[c]}`);
+  $("mCount").textContent = parts.length ? person + " · bu ay → " + parts.join(" · ") : "Bu ay plan dışında.";
+  renderDay();
+}
+function renderDay(){
+  if (selDay == null){ $("dTitle").textContent = "Gün detayı"; return; }
+  const dp = dayPlan(selDay), lv = leaves[keyOf(selDay)];
+  $("dTitle").textContent = fmtDate(selDay, true);
+  $("dBox").innerHTML = inPlan(selDay)
+    ? PEOPLE.map(p => { const x = shiftText(dp[p]); return `<div class="tr"><b>${p}</b><span style="display:flex;gap:8px;align-items:center">${badge(dp[p])}<span class="small">${x.t2}</span></span></div>`; }).join("") + (lv ? `<div class="small muted" style="margin-top:6px">${lv.p} izinli; telafi yapanlara +4 saat ek çalışma.</div>` : "")
+    : `<span class="muted">Plan dışı.</span>`;
+}
+$("cal").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) return; selDay = +b.dataset.t; renderMonth(); });
+$("mPrev").onclick = () => { mM--; if (mM < 0){ mM = 11; mY--; } selDay = null; renderMonth(); };
+$("mNext").onclick = () => { mM++; if (mM > 11){ mM = 0; mY++; } selDay = null; renderMonth(); };
+
+/* ----- İzin ----- */
+let lSwap = false;
+$("lPerson").innerHTML = PEOPLE.map(p => `<option>${p}</option>`).join("");
+function leaveCheck(){
+  const k = $("lDate").value, p = $("lPerson").value;
+  if (!k) return {err:"Bir tarih seç."};
+  const t = parseKey(k);
+  if (!inPlan(t)) return {err:"Tarih plan dönemi dışında (11.01.2027 – 02.01.2028)."};
+  if (dow(t) === 0) return {err:"Pazar günü herkes zaten tatil."};
+  const ex = leaves[k];
+  if (ex && ex.p !== p) return {err:`Bu tarihte ${ex.p} zaten izinli. Aynı gün ikinci izin girilemez (telafi yapacak iki kişi kalmaz).`};
+  return {k, t, p, ex};
+}
+function renderLeavePreview(){
+  const r = leaveCheck();
+  $("lSave").disabled = !!r.err; $("lSwap").disabled = !!r.err;
+  if (r.err){ $("lPrev").innerHTML = `<span class="${$("lDate").value ? "warn" : "muted"}">${r.err}</span>`; return; }
+  const c = compFor(r.t, {p:r.p, swap:lSwap});
+  $("lPrev").innerHTML = `<div class="small muted" style="margin-bottom:4px">${fmtDate(r.t, true)} · ${weekNo(r.t)}. hafta</div>
+    <div class="it">${badge(baseShift(r.p,r.t))} → ${badge("İ")} <b>${r.p}</b> izinli</div>
+    <div class="it">${badge(baseShift(c.G12,r.t))} → ${badge("G12")} <b>${c.G12}</b> 07:00–19:00 <span class="pill">+4 s</span></div>
+    <div class="it">${badge(baseShift(c.N12,r.t))} → ${badge("N12")} <b>${c.N12}</b> 19:00–07:00 <span class="pill">+4 s</span></div>
+    ${r.ex ? `<div class="small muted" style="margin-top:4px">Bu izin zaten kayıtlı; kaydetmek dağılımı günceller.</div>` : ""}`;
+}
+$("lDate").addEventListener("input", () => { const k = $("lDate").value; lSwap = !!(leaves[k] && leaves[k].swap); renderLeavePreview(); });
+$("lPerson").addEventListener("change", renderLeavePreview);
+$("lSwap").onclick = () => { lSwap = !lSwap; renderLeavePreview(); };
+$("lSave").onclick = () => {
+  const r = leaveCheck(); if (r.err) return toast(r.err);
+  queueOp({op:"set", date:r.k, person:r.p, swap:lSwap}); lSwap = false;
+  toast(`${r.p} · ${fmtShort(r.t)} izni kaydedildi`); renderAll();
+};
+function renderLeaveList(){
+  const ks = Object.keys(leaves).sort();
+  const c = counters();
+  $("lList").innerHTML = (ks.length ? ks.map(k => {
+    const t = parseKey(k), lv = leaves[k], cp = compFor(t, lv);
+    const who = lv.pend ? `<span class="warn">gönderilmeyi bekliyor</span>` : (lv.by ? "giren: " + esc(lv.by) : "");
+    return `<div class="lv">${badge("İ")}<div><div class="dt">${fmtShort(t)} ${GUNK[dow(t)]} · ${lv.p}</div><div class="sub">G12: ${cp.G12} · N12: ${cp.N12}${who ? " · " + who : ""}</div></div><button class="x" data-k="${k}" aria-label="Sil">×</button></div>`;
+  }).join("") : `<span class="muted">Henüz izin girilmedi.</span>`)
+  + `<div class="small muted" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">${PEOPLE.map(p => `<b>${p}</b> ${c[p].izin} izin / ${c[p].ek} s ek`).join(" · ")}</div>`;
+}
+$("lList").addEventListener("click", e => {
+  const b = e.target.closest("[data-k]"); if (!b) return;
+  const k = b.dataset.k, lv = leaves[k];
+  if (!confirm(`${fmtShort(parseKey(k))} tarihli ${lv.p} iznini sil?`)) return;
+  queueOp({op:"del", date:k}); toast("İzin silindi"); renderAll();
+});
+
+/* ----- Ortak sunucu ile eşitleme ----- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let sync = {busy:false, lastOk:LS.get("vt_lastsync", null), err:null};
+function fromServer(arr){ const o = {}; (arr || []).forEach(x => { o[x.date] = {p:x.person, swap:!!x.swap, by:x.by || "", at:x.at || ""}; }); return o; }
+function queueOp(o){
+  o.id = Date.now().toString(36) + Math.random().toString(36).slice(2,6); o.by = person || "";
+  pending = pending.filter(x => x.date !== o.date); // aynı tarihe son işlem geçerli
+  pending.push(o); saveState();
+  if (connected()) syncNow(); else { Object.values(leaves).forEach(v => delete v.pend); srvLeaves = JSON.parse(JSON.stringify(leaves)); pending = []; saveState(); } // bağlantısız (yerel) mod
+}
+async function syncNow(manual){
+  if (!connected()) { renderStatus(); if (manual) toast("Önce bağlantıyı kur"); return; }
+  if (sync.busy) return;
+  sync.busy = true; renderStatus();
+  const c = getCfg();
+  try {
+    let res;
+    if (pending.length) {
+      const sent = pending.slice();
+      const r = await fetch(c.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({key:c.key, ops:sent}), redirect:"follow"});
+      res = await r.json();
+      if (!res.ok) throw new Error(res.error || "Sunucu hatası");
+      const ids = new Set(sent.map(x => x.id));
+      pending = pending.filter(x => !ids.has(x.id));
+      const bad = (res.results || []).filter(x => !x.ok);
+      if (bad.length) toast(bad.map(x => x.error).join(" · "));
+    } else {
+      const r = await fetch(c.url + (c.url.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(c.key) + "&t=" + Date.now(), {cache:"no-store", redirect:"follow"});
+      res = await r.json();
+      if (!res.ok) throw new Error(res.error || "Sunucu hatası");
+    }
+    srvLeaves = fromServer(res.leaves);
+    sync.lastOk = Date.now(); LS.set("vt_lastsync", sync.lastOk); sync.err = null;
+    saveState();
+  } catch(e){
+    sync.err = navigator.onLine === false ? "Çevrimdışı" : (e && e.message && !/fetch|network|json|token/i.test(e.message) ? e.message : "Sunucuya ulaşılamadı");
+  } finally {
+    sync.busy = false; renderStatus(); renderAll();
+  }
+}
+function renderStatus(){
+  const el = $("syncSt"); let txt, col;
+  if (!connected()) { txt = "Ortak tablo bağlı değil"; col = "#FFB4B4"; }
+  else if (sync.busy) { txt = "Eşitleniyor…"; col = "#FFE58A"; }
+  else if (sync.err) { txt = sync.err + (pending.length ? ` · ${pending.length} değişiklik bekliyor` : ""); col = "#FFB4B4"; }
+  else if (sync.lastOk) { const d = new Date(sync.lastOk); txt = "Güncel · " + pad(d.getHours()) + ":" + pad(d.getMinutes()); col = "#9BE7A8"; }
+  else { txt = "Bağlanıyor…"; col = "#FFE58A"; }
+  el.innerHTML = `<i style="background:${col}"></i>${txt}`;
+  const cs = $("connSt");
+  if (cs) cs.innerHTML = connected()
+    ? `<b>Ortak tabloya bağlı.</b> Değişiklikler herkese anında gider; uygulama açıkken her dakika yenilenir.${pending.length ? `<br><span class="warn">${pending.length} değişiklik internet gelince gönderilecek.</span>` : ""}`
+    : `<span class="warn">Bağlı değil.</span> İzinler sadece bu telefonda tutuluyor. Aşağıdan bağlantıyı kur.`;
+}
+$("syncBtn").onclick = () => syncNow(true);
+$("cfgSave").onclick = () => {
+  const url = $("cfgUrl").value.trim(), key = $("cfgKey").value.trim();
+  if (url && !/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) return toast("Adres https://script.google.com/... ile başlamalı");
+  if (url) LS.set("vt_cfg", {url, key}); else localStorage.removeItem("vt_cfg");
+  sync.err = null; toast(url ? "Bağlantı kaydedildi" : "Dosyadaki ayara dönüldü"); syncNow(true);
+};
+$("cfgLink").onclick = async () => {
+  const c = getCfg(); if (!c.url) return toast("Önce bağlantıyı kur");
+  const code = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(c)))));
+  const link = location.href.split("#")[0] + "#baglan=" + code;
+  try { if (navigator.share) { await navigator.share({title:"Vardiya Takip", text:"Vardiya uygulaması (ortak tabloya bağlı):", url:link}); return; } } catch(e){ if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(link); toast("Link panoya kopyalandı"); } catch(e){ prompt("Linki kopyala:", link); }
+};
+function fillCfgForm(){ const c = LS.get("vt_cfg", null); $("cfgUrl").value = c ? c.url : ""; $("cfgKey").value = c ? c.key : ""; }
+window.addEventListener("online", () => syncNow());
+setInterval(() => { if (!document.hidden) syncNow(); }, 60000);
+
+/* ----- Özet ----- */
+let sMode = "all";
+$("sSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; sMode = b.dataset.m; document.querySelectorAll("#sSeg button").forEach(x => x.classList.toggle("on", x === b)); renderSum(); });
+function renderSum(){
+  const lim = sMode === "all" ? null : todayT();
+  const c = counters(lim);
+  $("sTitle").textContent = sMode === "all" ? "Kişi başına özet · tüm plan" : (todayT() < START ? "Bugüne kadar · plan henüz başlamadı" : "Kişi başına özet · bugüne kadar");
+  const rows = [["İzin günü","izin",1],["Ek çalışma (saat)","ek",1],["G gün","G"],["A gün","A"],["N gün","N"],["G12 gün","G12"],["N12 gün","N12"],["Tatil (Pazar)","T"],["Toplam çalışma (saat)","saat"]];
+  $("sTable").innerHTML = `<tr><th></th>${PEOPLE.map(p => `<th class="${p===person?"me":""}">${p}</th>`).join("")}</tr>` +
+    rows.map(r => `<tr class="${r[2]?"hl":""}"><td>${r[0]}</td>${PEOPLE.map(p => `<td>${c[p][r[1]]}</td>`).join("")}</tr>`).join("");
+}
+
+function renderAll(){
+  if (!person) return;
+  if (curView === "today") renderToday();
+  else if (curView === "week") renderWeek();
+  else if (curView === "month") renderMonth();
+  else if (curView === "leave") { renderLeavePreview(); renderLeaveList(); renderStatus(); }
+  else if (curView === "sum") renderSum();
+}
+
+/* ===== PWA: simge, manifest, servis çalışanı ===== */
+function makeIcon(size){
+  const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d");
+  x.fillStyle = "#1F2D5C"; x.fillRect(0,0,size,size);
+  const w = size*.2, g = size*.06, y0 = size*.3, hh = size*.42, x0 = (size - (3*w + 2*g))/2;
+  [["#FFD43B","G"],["#F98A1E","A"],["#7E93E6","N"]].forEach((d,i) => {
+    x.fillStyle = d[0]; x.beginPath();
+    const xx = x0 + i*(w+g), r = size*.04;
+    if (x.roundRect) x.roundRect(xx, y0, w, hh, r); else x.rect(xx, y0, w, hh);
+    x.fill();
+    x.fillStyle = i === 2 ? "#0E1633" : "#2B1300"; x.font = `800 ${size*.15}px -apple-system,Roboto,Arial,sans-serif`;
+    x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(d[1], xx + w/2, y0 + hh/2);
+  });
+  return c.toDataURL("image/png");
+}
+try {
+  const i180 = makeIcon(180), i192 = makeIcon(192), i512 = makeIcon(512);
+  $("ati").href = i180; $("fav").href = i192;
+  const base = location.href.split("#")[0].split("?")[0];
+  const scope = base.substring(0, base.lastIndexOf("/") + 1);
+  const mf = {name:"Vardiya Takip", short_name:"Vardiya", lang:"tr", start_url:base, scope, id:base, display:"standalone",
+    background_color:"#F3F4F7", theme_color:"#1F2D5C",
+    icons:[{src:i192,sizes:"192x192",type:"image/png",purpose:"any"},{src:i512,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
+  $("mf").href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(mf));
+} catch(e){}
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+/* ===== Başlat ===== */
+if (person && PEOPLE.includes(person)) { $("whoBtn").textContent = person + " ▾"; renderAll(); }
+else { person = null; openPicker(); }
+setInterval(() => { if (curView === "today" && person) renderToday(); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { renderAll(); syncNow(); } });
+fillCfgForm(); renderStatus(); syncNow();
+</script>
+</body>
+</html>
